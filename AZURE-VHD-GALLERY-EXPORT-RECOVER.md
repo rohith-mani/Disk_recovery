@@ -14,6 +14,20 @@ Replace placeholders: `{SUB}`, `{RG}`, `{LOC}`, `{STG}`, `{CONTAINER}`, `{GALLER
 
 ---
 
+## Specialized + Trusted Launch + Gen2 (keep these aligned)
+
+This flow assumed a **Windows specialized** disk (not generalized with sysprep). To get **equivalent behavior** after blob → disk → VM (or when you **republish** to a new Shared Image Gallery image), keep the same three pillars:
+
+| Piece | What to use |
+|--------|-------------|
+| **Specialized** | Treat the disk as a **specialized** OS image: same machine-identity caveats as before (clone VMs from one golden disk). When creating a **new** SIG image version from a snapshot/disk, use the **specialized** publishing path if that matches your workflow. |
+| **Trusted Launch** | **`TrustedLaunch`** on **managed disk** (`--security-type TrustedLaunch`), **VM** (`--security-type TrustedLaunch`, secure boot / vTPM as needed), and when **defining/publishing** a gallery image. |
+| **Gen 2** | **`--hyper-v-generation V2`** on disk import from blob; **Hyper-V generation V2** on the **image definition** / version when you recreate a SIG image. |
+
+If one of these **doesn’t match** the original (e.g. Gen1 vs Gen2, or Standard vs Trusted Launch), **boot or deployment can differ** from how the old gallery image behaved.
+
+---
+
 ## 1) Export each gallery version to a page blob (VHD)
 
 ### Why this shape
